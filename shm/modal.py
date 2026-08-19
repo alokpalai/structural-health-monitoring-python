@@ -1,3 +1,25 @@
+def modal_drift(shape):
+    """Interstorey drift pattern of a mode shape. The base is fixed, so the
+    ground storey's drift is simply the first floor's amplitude."""
+    shape = np.asarray(shape, dtype=float)
+    return np.diff(np.concatenate(([0.0], shape)))
+
+
+def drift_index(healthy_shapes, damaged_shapes):
+    """Per-storey damage index from the change in each storey's share of drift.
+
+    A softened storey takes up a larger fraction of the total deformation, so
+    its entry goes positive. Averaged over modes, since no single mode is
+    sensitive to damage everywhere in the structure.
+    """
+    index = np.zeros(len(healthy_shapes[0]))
+    for h, d in zip(healthy_shapes, damaged_shapes):
+        dh = np.abs(modal_drift(h))
+        dd = np.abs(modal_drift(d))
+        index += dd / dd.sum() - dh / dh.sum()
+    return index / len(healthy_shapes)
+
+
 """Operational modal analysis - mode shapes from ambient response alone."""
 
 import numpy as np
@@ -54,3 +76,25 @@ def mac(a, b):
     b = np.asarray(b, dtype=complex)
     num = np.abs(np.vdot(a, b)) ** 2
     return float(np.real(num / (np.vdot(a, a) * np.vdot(b, b))))
+
+
+def modal_drift(shape):
+    """Interstorey drift pattern of a mode shape. The base is fixed, so the
+    ground storey's drift is simply the first floor's amplitude."""
+    shape = np.asarray(shape, dtype=float)
+    return np.diff(np.concatenate(([0.0], shape)))
+
+
+def drift_index(healthy_shapes, damaged_shapes):
+    """Per-storey damage index from the change in each storey's share of drift.
+
+    A softened storey takes up a larger fraction of the total deformation, so
+    its entry goes positive. Averaged over modes, since no single mode is
+    sensitive to damage everywhere in the structure.
+    """
+    index = np.zeros(len(healthy_shapes[0]))
+    for h, d in zip(healthy_shapes, damaged_shapes):
+        dh = np.abs(modal_drift(h))
+        dd = np.abs(modal_drift(d))
+        index += dd / dd.sum() - dh / dh.sum()
+    return index / len(healthy_shapes)
